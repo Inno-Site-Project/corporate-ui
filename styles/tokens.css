@@ -5,11 +5,12 @@
  *
  * Для интерфейсов продуктов InnoMart есть вторая библиотека: @innomart/ui.
  *
- * Подключение (Tailwind v4):
+ * Подключение исходников в монорепозитории (Tailwind v4):
  *   @import "tailwindcss";
  *   @import "tw-animate-css";
  *   @import "@innomart/corporate-ui/styles/tokens.css";
- * В пакете npm этот файл сам показывает Tailwind, где лежат компоненты.
+ * и @source на папку src этого пакета. Пакету npm Tailwind не нужен: scripts/atomic.mjs собирает готовый CSS,
+ * а переменные ниже получают там приставку --ic-.
  * Шрифты: Onest 400–700 (переменная --font-ui) и Unbounded 400–500 (--font-title), через next/font или Google Fonts.
  */
 @custom-variant dark (&:is(.dark *));

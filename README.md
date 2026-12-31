@@ -1,6 +1,6 @@
 # InnoMart Corporate UI
 
-Квадратный корпоративный вид сайта [innomart.uz](https://innomart.uz) для сайтов компаний. Компоненты React на Tailwind CSS 4 и Radix, со светлой и тёмной темой и подписями на русском, узбекском и английском.
+Квадратный корпоративный вид сайта [innomart.uz](https://innomart.uz) для сайтов компаний. Компоненты React на Radix с готовым CSS, без Tailwind, со светлой и тёмной темой и подписями на русском, узбекском и английском.
 
 Для интерфейсов продуктов есть вторая библиотека, [`@innomart/ui`](https://github.com/Inno-Site-Project/ui).
 
@@ -11,7 +11,7 @@
 - Шапка 48px с меню на всю ширину, выбором темы и языковой панелью справа.
 - Плашки `#f5f5f5` без рамок и теней, раздел с отступом 70px, содержимое до 1584px.
 - Заголовки Unbounded 400, текст Onest, оранжевый `#ff6900`.
-- Источник всех значений: `styles/tokens.css`.
+- Источник всех значений: `styles/tokens.css` в репозитории.
 
 ## Установка
 
@@ -19,21 +19,45 @@
 npm install @innomart/corporate-ui
 ```
 
-**Проект на Tailwind CSS 4.** Поставьте ещё `tw-animate-css` и подключите токены. Где лежат классы компонентов, файл покажет Tailwind сам.
-
-```css
-@import "tailwindcss";
-@import "tw-animate-css";
-@import "@innomart/corporate-ui/styles/tokens.css";
-```
-
-**Проект без Tailwind.** Подключите готовый файл, в нём все стили компонентов:
-
 ```ts
 import "@innomart/corporate-ui/styles.css";
 ```
 
-Шрифты в пакет не входят. Подключите Onest 400–700 и Unbounded 400–600 через `next/font` (переменные `--font-ui` и `--font-title`) или с Google Fonts. Свой цвет: переопределите `--brand`, `--brand-strong` и `--brand-deep`.
+Больше ничего настраивать не нужно. Tailwind, PostCSS и плагины сборщика не требуются, стили уже собраны.
+
+Шрифты в пакет не входят. Подключите Onest 400–700 и Unbounded 400–600 через `next/font` (переменные `--ic-font-ui` и `--ic-font-title` на `<html>`) или с Google Fonts.
+
+## Классы и стили
+
+Классы в пакете собраны как на facebook.com: один короткий класс на одно свойство, например `qezivayz`. Одинаковые свойства разных компонентов делят один класс, поэтому файл стилей маленький. Имена классов внутренние и меняются между версиями, не пишите по ним свои селекторы.
+
+Вид меняется так:
+
+```tsx
+// Готовые варианты
+<Button variant="outline" size="lg">Создать</Button>
+
+// Свой класс, style и ref доходят до элемента
+<Button ref={ref} className="my-button" style={{ width: 240 }}>Создать</Button>
+```
+
+```css
+/* Цвета и шрифты всей библиотеки */
+:root { --ic-brand: #0a7cff; }
+.dark { --ic-brand: #4da0ff; }
+```
+
+Свой CSS подключайте после `styles.css`, тогда при равном весе селектора побеждает он. Все переменные начинаются с `--ic-`, поэтому не пересекаются с переменными сайта: `--ic-brand`, `--ic-brand-strong`, `--ic-brand-deep`, `--ic-background`, `--ic-surface`, `--ic-foreground`, `--ic-border`, `--ic-footer` и другие, полный список в правиле `:root` файла `styles.css`.
+
+Сброс браузерных стилей действует только на элементы библиотеки. На всю страницу `styles.css` ставит фон, цвет и шрифт `html` и `body`, но в слабом слое: любое ваше правило для `body` их перекроет.
+
+**Проект на Tailwind CSS 4 или с каскадными слоями.** Возьмите `styles.layer.css`: в нём всё лежит в слое `innomart`, поэтому классы Tailwind в `className` перекрывают стили библиотеки.
+
+```css
+@layer theme, base, innomart, components, utilities;
+@import "tailwindcss";
+@import "@innomart/corporate-ui/styles.layer.css";
+```
 
 ## Первая страница
 
@@ -78,7 +102,7 @@ export default function Page() {
 
 ## Контраст
 
-Белый текст на `#ff6900` взят с innomart.uz, его контраст 2,9:1, ниже нормы WCAG AA (4,5:1). Если нужен полный контраст, задайте `--brand-foreground: #1e1e1e`.
+Белый текст на `#ff6900` взят с innomart.uz, его контраст 2,9:1, ниже нормы WCAG AA (4,5:1). Если нужен полный контраст, задайте `--ic-brand-foreground: #1e1e1e`.
 
 ## Разработка
 
@@ -86,6 +110,8 @@ export default function Page() {
 npm run storybook        # все примеры, http://localhost:6007
 npm run build            # готовый пакет в папке package
 ```
+
+Исходники написаны на Tailwind CSS: он нужен только здесь, для разработки. При сборке `scripts/atomic.mjs` превращает его классы в короткие и собирает готовый CSS. Какой класс во что превратился, видно в `classes.json` после сборки. Имена классов пишите целиком и соединяйте через `cn()`, а не шаблонной строкой.
 
 Публикуется только собранная папка: `npm publish ./package --access public`. Сам корень помечен `private`, чтобы исходники не ушли в npm по ошибке.
 
